@@ -44,6 +44,8 @@ class chart_base implements JsonSerializable, renderable {
     protected $labels = [];
     /** @var string The title of the chart. */
     protected $title = null;
+    /** @var ?string The name of the chart for assistive technology. */
+    protected ?string $accessiblename = null;
     /** @var chart_axis[] The X axes. */
     protected $xaxes = [];
     /** @var chart_axis[] The Y axes. */
@@ -162,6 +164,25 @@ class chart_base implements JsonSerializable, renderable {
      */
     public function get_title() {
         return $this->title;
+    }
+
+    /**
+     * Get the accessible name, falling back to the chart title.
+     *
+     * @return ?string The accessible name.
+     */
+    public function get_accessible_name(): ?string {
+        return $this->accessiblename ?? $this->get_title();
+    }
+
+    /**
+     * Set a name for the data table and its toggle without adding a title to the chart image.
+     *
+     * @param string $name The plain-text accessible name.
+     */
+    public function set_accessible_name(string $name): void {
+        $name = trim($name);
+        $this->accessiblename = $name !== '' ? $name : null;
     }
 
     /**

@@ -33,9 +33,13 @@ define([
      *
      * @class
      * @extends {module:core/chart_output_base}
+     * @param {Node} node The node to output with/in.
+     * @param {Chart} chart A chart object.
+     * @param {string} [accessibleName] The accessible name of the data table.
      */
-    function Output() {
-        Base.prototype.constructor.apply(this, arguments);
+    function Output(node, chart, accessibleName = '') {
+        Base.call(this, node, chart);
+        this._accessibleName = accessibleName;
         this._build();
     }
     Output.prototype = Object.create(Base.prototype);
@@ -73,8 +77,14 @@ define([
         tbl.addClass('chart-output-htmltable generaltable table');
 
         // Set the caption.
-        if (c.getTitle() !== null) {
-            tbl.append($('<caption>').text(c.getTitle()));
+        const title = c.getTitle();
+        const caption = this._accessibleName || title;
+        if (caption) {
+            const captionNode = $('<caption>').text(caption);
+            if (!title) {
+                captionNode.addClass('visually-hidden');
+            }
+            tbl.append(captionNode);
         }
 
         // Write the column headers.

@@ -4768,6 +4768,7 @@ EOD;
         $chartdata = json_encode($chart);
         return $this->render_from_template('core/chart', (object) [
             'chartdata' => $chartdata,
+            'accessiblename' => $chart->get_accessible_name(),
             'withtable' => $withtable,
         ]);
     }

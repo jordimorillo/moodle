@@ -1426,6 +1426,7 @@ class renderer extends plugin_renderer_base {
      * @return string HTML of the graph.
      */
     public function chart(\core\chart_base $chart, $title, $attrs = []) {
+        $chart->set_accessible_name(html_to_text($title, 0, false));
         return $this->heading($title, 3) . html_writer::tag('div',
                         $this->render($chart), array_merge(['class' => 'graph'], $attrs));
     }

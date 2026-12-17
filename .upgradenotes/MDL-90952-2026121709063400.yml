@@ -1,0 +1,8 @@
+issueNumber: MDL-90952
+notes:
+  core:
+    - message: >-
+        Use `chart_base::set_accessible_name()` to name a chart data table and
+        its toggle when a heading already identifies the chart. This does not
+        add a visible title to the chart image.
+      type: improved

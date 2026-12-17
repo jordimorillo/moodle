@@ -139,11 +139,16 @@ Feature: Testing multichoice questions in feedback
     And I navigate to "Analysis" in current page administration
     And I should see "Submitted answers: 2"
     And I should see "Questions: 3"
+    And I should see "Show chart data" in the "multichoice1" "table"
+    And "//button[@aria-expanded='false' and contains(@aria-labelledby, following::span[@hidden][1]/@id) and contains(following::span[@hidden][1], '(multichoice1) this is a multiple choice 1')]" "xpath_element" should exist
+    And "//button[@aria-expanded='false' and contains(@aria-labelledby, following::span[@hidden][1]/@id) and contains(following::span[@hidden][1], '(multichoice2) this is a multiple choice 2')]" "xpath_element" should exist
     And I show chart data for the "multichoice1" feedback
+    And "//table[contains(@class, 'chart-output-htmltable')]/caption[contains(., '(multichoice1) this is a multiple choice 1')]" "xpath_element" should exist
     And I should see "1 (50.00 %)" in the "option a" "table_row"
     And I should not see "%" in the "option b" "table_row"
     And I should not see "%" in the "option c" "table_row"
     And I show chart data for the "multichoice2" feedback
+    And "//table[contains(@class, 'chart-output-htmltable')]/caption[contains(., '(multichoice2) this is a multiple choice 2')]" "xpath_element" should exist
     And I should see "1 (50.00 %)" in the "option d" "table_row"
     And I should not see "%" in the "option e" "table_row"
     And I should see "1 (50.00 %)" in the "option f" "table_row"

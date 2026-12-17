@@ -73,6 +73,7 @@ function report_courseoverview_print_chart($report, $time, $numcourses) {
     }
 
     $chart = new \core\chart_bar();
+    $chart->set_accessible_name(html_to_text($param->{$param->graphline}, 0, false));
     $series = new \core\chart_series($param->{$param->graphline}, $data['series']);
     $chart->add_series($series);
     $chart->set_labels($data['labels']);

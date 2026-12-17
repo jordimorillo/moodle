@@ -396,6 +396,7 @@ class mod_choice_renderer extends plugin_renderer_base {
         }
 
         $chart = new \core\chart_bar();
+        $chart->set_accessible_name(html_to_text(get_string('responsesto', 'choice', format_string($choices->name)), 0, false));
         if ($displaylayout == CHOICE_DISPLAY_VERTICAL) {
             $chart->set_horizontal(true); // Horizontal bars when choices are vertical.
         }

@@ -182,21 +182,22 @@ class feedback_item_multichoicerated extends feedback_item_base {
 
     public function print_analysed($item, $itemnr = '', $groupid = false, $courseid = false) {
         global $OUTPUT;
-        $analysed_item = $this->get_analysed($item, $groupid, $courseid);
-        if ($analysed_item) {
+        $analyseditem = $this->get_analysed($item, $groupid, $courseid);
+        if ($analyseditem) {
             echo "<table class=\"analysis itemtype_{$item->typ} table-reboot\">";
             echo '<tr><th class="text-start">';
-            echo $itemnr . ' ';
+            $chartname = $itemnr . ' ';
             if (strval($item->label) !== '') {
-                echo '('. format_string($item->label).') ';
+                $chartname .= '(' . format_string($item->label) . ') ';
             }
-            echo format_string($analysed_item[1]);
+            $chartname .= format_string($analyseditem[1]);
+            echo $chartname;
             echo '</th></tr>';
-            $analysed_vals = $analysed_item[2];
+            $analysedvalues = $analyseditem[2];
             $avg = 0.0;
             $count = 0;
             $data = [];
-            foreach ($analysed_vals as $val) {
+            foreach ($analysedvalues as $val) {
                 $avg += $val->avg;
                 $quotient = format_float($val->quotient * 100, 2);
                 $answertext = '('.$val->value.') ' . format_text(trim($val->answertext), FORMAT_HTML,
@@ -214,6 +215,7 @@ class feedback_item_multichoicerated extends feedback_item_base {
                 $count++;
             }
             $chart = new \core\chart_bar();
+            $chart->set_accessible_name(html_to_text($chartname, 0, false));
             $chart->set_horizontal(true);
             $series = new \core\chart_series(format_string(get_string("responses", "feedback")), $data['series']);
             $series->set_labels($data['series_labels']);

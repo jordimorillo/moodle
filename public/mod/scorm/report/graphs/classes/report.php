@@ -162,6 +162,7 @@ class report extends \mod_scorm\report {
                     $series = new chart_series($sco->title, $data);
 
                     $chart = new chart_bar();
+                    $chart->set_accessible_name(html_to_text(format_string($sco->title), 0, false));
                     $chart->set_labels($labels);
                     $chart->add_series($series);
                     $chart->get_xaxis(0, true)->set_label(get_string('percent', 'scormreport_graphs'));

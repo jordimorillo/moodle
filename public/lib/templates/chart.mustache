@@ -19,10 +19,16 @@
 
     Chart rendering.
 
+    Context variables required for this template:
+    * withtable - Whether to render a data table.
+    * chartdata - The serialized chart.
+    * accessiblename - Optional plain-text name for the table and toggle.
+
     Example context (json):
     {
         "withtable": true,
-        "chartdata": "null"
+        "chartdata": "null",
+        "accessiblename": "Course results"
     }
 }}
 <div class="chart-area" id="chart-area-{{uniqid}}">
@@ -31,10 +37,15 @@
         <div class="chart-table">
             <p class="chart-table-expand">
                 <button type="button" class="btn btn-link p-0" aria-expanded="false"
-                        aria-controls="chart-table-data-{{uniqid}}">
+                        aria-controls="chart-table-data-{{uniqid}}"
+                        {{#accessiblename}}id="chart-table-toggle-{{uniqid}}"
+                        aria-labelledby="chart-table-toggle-{{uniqid}} chart-table-name-{{uniqid}}"{{/accessiblename}}>
                     {{#str}}showchartdata, moodle{{/str}}
                 </button>
             </p>
+            {{#accessiblename}}
+                <span id="chart-table-name-{{uniqid}}" hidden>{{accessiblename}}</span>
+            {{/accessiblename}}
             <div class="chart-table-data" id="chart-table-data-{{uniqid}}"></div>
         </div>
     {{/withtable}}
@@ -75,7 +86,7 @@ require([
 
     Builder.make(data).then(function(ChartInst) {
         new Output(chartImage, ChartInst);
-        new OutputTable(chartTable, ChartInst);
+        new OutputTable(chartTable, ChartInst, chartArea.find('#chart-table-name-' + uniqid).text());
     }).always(function() {
         M.util.js_complete('core/chart:render-' + uniqid);
     });

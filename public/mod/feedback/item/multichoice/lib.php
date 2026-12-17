@@ -210,11 +210,12 @@ class feedback_item_multichoice extends feedback_item_base {
             $itemname = $analysed_item[1];
             echo "<table class=\"analysis itemtype_{$item->typ} table-reboot\">";
             echo '<tr><th class="text-start">';
-            echo $itemnr . ' ';
+            $chartname = $itemnr . ' ';
             if (strval($item->label) !== '') {
-                echo '('. format_string($item->label).') ';
+                $chartname .= '(' . format_string($item->label) . ') ';
             }
-            echo format_string($itemname);
+            $chartname .= format_string($itemname);
+            echo $chartname;
             echo '</th></tr>';
 
             $analysed_vals = $analysed_item[2];
@@ -235,6 +236,7 @@ class feedback_item_multichoice extends feedback_item_base {
                 $count++;
             }
             $chart = new \core\chart_bar();
+            $chart->set_accessible_name(html_to_text($chartname, 0, false));
             $chart->set_horizontal(true);
             $series = new \core\chart_series(format_string(get_string("responses", "feedback")), $data['series']);
             $series->set_labels($data['series_labels']);
