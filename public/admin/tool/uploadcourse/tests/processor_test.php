@@ -30,6 +30,7 @@ require_once($CFG->libdir . '/csvlib.class.php');
  * @copyright  2013 Frédéric Massart
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\tool_uploadcourse_processor::class)]
 final class processor_test extends \advanced_testcase {
 
     public function test_basic(): void {
@@ -57,6 +58,35 @@ final class processor_test extends \advanced_testcase {
         $p->execute();
         $this->assertTrue($DB->record_exists('course', array('shortname' => 'c1')));
         $this->assertTrue($DB->record_exists('course', array('shortname' => 'c2')));
+    }
+
+    /**
+     * Self enrolment retains the submitted cohort restriction and key.
+     */
+    public function test_import_self_enrolment_settings(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $cohort = $this->getDataGenerator()->create_cohort();
+        $header = 'shortname,fullname,enrolment_1,enrolment_1_name,enrolment_1_customint5,enrolment_1_password';
+        $row = "self-settings,Self enrolment settings,self,Test self enrolment,{$cohort->id},ExampleTestKey1!";
+        $reader = new \csv_import_reader(\csv_import_reader::get_new_iid('uploadcourse'), 'uploadcourse');
+        $reader->load_csv_content($header . "\n" . $row, 'utf-8', 'comma');
+        $reader->init();
+
+        $processor = new tool_uploadcourse_processor(
+            $reader,
+            ['mode' => tool_uploadcourse_processor::MODE_CREATE_NEW],
+            ['category' => '1'],
+        );
+        $processor->execute();
+
+        $courseid = $DB->get_field('course', 'id', ['shortname' => 'self-settings'], MUST_EXIST);
+        $instance = $DB->get_record('enrol', ['courseid' => $courseid, 'enrol' => 'self'], '*', MUST_EXIST);
+        $this->assertSame('ExampleTestKey1!', $instance->password);
+        $this->assertEquals($cohort->id, $instance->customint5);
     }
 
     public function test_restore_template_course(): void {

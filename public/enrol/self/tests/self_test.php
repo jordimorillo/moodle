@@ -45,6 +45,32 @@ final class self_test extends \advanced_testcase {
         $this->assertEquals(ENROL_EXT_REMOVED_KEEP, get_config('enrol_self', 'expiredaction'));
     }
 
+    /**
+     * Blank CSV fields do not change an existing cohort restriction or key.
+     */
+    public function test_csv_preserves_existing_self_enrolment_settings(): void {
+        $plugin = enrol_get_plugin('self');
+        $courseid = 123;
+        $instance = (object) ['customint5' => 42, 'password' => 'ExampleTestKey1!'];
+
+        foreach ([[], ['customint5' => '', 'password' => '']] as $fields) {
+            $result = $plugin->update_enrol_plugin_data($courseid, $fields, clone $instance);
+            $this->assertSame(42, $result->customint5);
+            $this->assertSame('ExampleTestKey1!', $result->password);
+        }
+    }
+
+    /**
+     * A non-numeric CSV cohort ID is rejected rather than silently discarded.
+     */
+    public function test_csv_rejects_invalid_self_enrolment_cohort(): void {
+        $plugin = enrol_get_plugin('self');
+
+        $errors = $plugin->validate_enrol_plugin_data(['customint5' => 'invalid']);
+
+        $this->assertArrayHasKey('invalidcohortid', $errors);
+    }
+
     public function test_sync_nothing(): void {
         global $SITE;
 

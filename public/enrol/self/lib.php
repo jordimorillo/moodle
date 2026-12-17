@@ -1254,6 +1254,9 @@ class enrol_self_plugin extends enrol_plugin {
         if (!empty($enrolmentdata['password'])) {
             $instance->password = $enrolmentdata['password'];
         }
+        if (isset($enrolmentdata['customint5']) && $enrolmentdata['customint5'] !== '') {
+            $instance->customint5 = (int) $enrolmentdata['customint5'];
+        }
         return parent::update_enrol_plugin_data($courseid, $enrolmentdata, $instance);
     }
 
@@ -1292,6 +1295,20 @@ class enrol_self_plugin extends enrol_plugin {
                 }
             }
         }
+        if (isset($enrolmentdata['customint5']) && $enrolmentdata['customint5'] !== '') {
+            $cohortid = filter_var($enrolmentdata['customint5'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            if ($cohortid === false) {
+                $errors['invalidcohortid'] = new lang_string('invaliddata', 'error');
+            } else if ($cohortid > 0) {
+                require_once($CFG->dirroot . '/cohort/lib.php');
+                if (!$DB->record_exists('cohort', ['id' => $cohortid])) {
+                    $errors['unknowncohort'] = new lang_string('unknowncohort', 'cohort', $cohortid);
+                } else if ($courseid && !cohort_get_cohort($cohortid, context_course::instance($courseid))) {
+                    $errors['contextcohortnotallowed'] = new lang_string('contextcohortnotallowed', 'cohort', $cohortid);
+                }
+            }
+        }
+
         return $errors;
     }
 }
